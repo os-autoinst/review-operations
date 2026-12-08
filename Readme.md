@@ -30,8 +30,14 @@ The nested session gets an allowlisted environment and the runner's own prompt, 
 the claim gate and posts through `gh-as-bot`, which refuses any forge write unless
 `REVIEW_BOT_POST=1`. A session that finds nothing new posts nothing and ends with
 `--- REVIEW SKIPPED`; the head is recorded so no later cycle asks again. A head the bot already
-blocks gets a comment instead of a second block; a new head gets a full verdict, so the bot can
-lift its own block.
+blocks gets a comment instead of a second block; a new head gets a full verdict, which is the
+verdict GitHub reads.
+
+The bot never dismisses its own earlier `CHANGES_REQUESTED` reviews. GitHub and mergify read a
+reviewer's latest review, so the newest verdict is the live one, and a block on an older commit
+stays in the timeline as history: its body and its inline comments are what the author was asked
+for at that commit. `review-bot-cleanup` can still dismiss or supersede them by hand; that is not
+part of the loop.
 
 ## Setup
 
