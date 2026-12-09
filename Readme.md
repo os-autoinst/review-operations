@@ -5,16 +5,17 @@ How the automated pull request reviews that post as
 
 Status: pilot on openQA and related repositories. The tracker is
 [openQAv3 #210027](https://progress.opensuse.org/issues/210027). The Hermes-based
-`review-assistant` daemon is the intended successor; it does not replace the running loop yet.
+`review-assistant` daemon is the intended successor; its repository already carries the command
+and gate that run today, and the container does not replace the running loop yet.
 
 ## Components
 
 | repository | role |
 |---|---|
 | [`okurz/scripts`](https://github.com/okurz/scripts) | The driver `review-bot-batch`, the as-bot wrappers `gh-as-bot`/`glab-as-bot`, `gh-pr-triage`, the sandbox (`pi-review-bwrap`, `review-sandbox-argv`) and the loop supervisor `review-loop-supervise`, with their tests. |
-| [`okurz/opencode-config`](https://github.com/okurz/opencode-config) | The `/review-as-bot` and `/review-as-bot-batch` commands, `review-checklist.md`, the claim gate `tools/verify-review-claims.py` and the model routes. |
+| [`okurz/opencode-config`](https://github.com/okurz/opencode-config) | The `/review-as-bot-batch` command, `review-checklist.md`, the model routes, and links into the review bot's own repository. |
 | [`okurz/agent-skills`](https://github.com/okurz/agent-skills) | The `code-review`, `gitlab-review` and `openqa` skills the command loads. |
-| [`os-autoinst/review-assistant`](https://github.com/os-autoinst/review-assistant) | The target implementation: a container that runs the review agent under Hermes. Not the system that posts today. |
+| [`os-autoinst/review-assistant`](https://github.com/os-autoinst/review-assistant) | The `/review-as-bot` command, the claim gate `tools/verify-review-claims.py` and their tests: what posts today. The Hermes container will carry the same protocol. |
 
 ## How one review happens
 
@@ -100,6 +101,8 @@ stopped making progress. It appends to `/tmp/cycle.log` and keeps one pid per sh
 The sandboxed variant is `--runner bwrap`: the session runs inside a bubblewrap allowlist and a
 systemd scope, sees the read token only, and drafts into a handover directory. The host validates
 the draft and posts it. `--no-post` does the same without posting, for quality runs and canaries.
+The allowlist binds the config and the `review-assistant` checkout, because the command and gate
+are links into that repository and bubblewrap does not follow a link out of a bound tree.
 
 Bounds: a PR with 10 posted reviews in 24 h or more than 20 000 changed lines is skipped as
 `quota`; 400 posted reviews or 2 000 sessions stop a cycle.
