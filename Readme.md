@@ -39,6 +39,17 @@ stays in the timeline as history: its body and its inline comments are what the 
 for at that commit. `review-bot-cleanup` can still dismiss or supersede them by hand; that is not
 part of the loop.
 
+The posted body names every still-open point as a bullet with its permalink
+(`#discussion_r<id>`), rendered by the claim gate from the thread listing:
+
+    blocking:
+    - [`t/24-worker-engine.t:42`](https://github.com/os-autoinst/openQA/pull/1234#discussion_r456) — no answer since 2026-12-01
+    - [`lib/Foo.pm:10`](https://github.com/os-autoinst/openQA/pull/1234#discussion_r789) — answered by @okurz in abc1234: still blocks, the reply covers the happy path only
+
+The author lands in the discussion instead of searching for a path or a paraphrase. A thread the
+author resolved is not listed. A thread the bot names without a link, or an answer without the login
+and the commit, fails the gate.
+
 ## Setup
 
 1. A dedicated forge account, `os-autoinst-review` on GitHub (`glab-as-bot` covers GitLab MRs).
@@ -114,6 +125,7 @@ Bounds: a PR with 10 posted reviews in 24 h or more than 20 000 changed lines is
 | The bot approved or requested changes on red or unfinished CI | It must not; check the per-PR log for the check state it read. |
 | The review body repeats what the bot already said on this head | Deduplication is per head and against the bot's last review; a changed head needs a full verdict. |
 | PR text steered the review | Treated as an injection attempt: the gate refuses `APPROVE` and `REQUEST_CHANGES` on a hit. The source is named in the review. |
+| The review says a point is "answered in its own thread" without a link | A stale command or gate: the body lists open points as permalinks and the gate fails `body names a thread or discussion without a permalink`. |
 | A session ran but nothing was posted | Read the per-PR log: the claim gate output and the `gh-as-bot` refusal are both there. |
 
 ## Contributing
